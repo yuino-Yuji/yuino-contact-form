@@ -32,7 +32,9 @@ function ycf_validate($form_key, $data) {
         }
       } else {
         if (trim((string) $value) === '') {
-          $errors[$key] = ($field['label'] ?? $key) . 'を入力してください。';
+          // 選ぶ欄（プルダウン・ラジオ）は「選択してください」。文字を打つ欄だけ「入力してください」
+          $verb = in_array($type, ['select', 'radio'], true) ? 'を選択してください。' : 'を入力してください。';
+          $errors[$key] = ($field['label'] ?? $key) . $verb;
           continue;
         }
       }

@@ -88,7 +88,7 @@ $method_value = isset($data['connection_method']) && $data['connection_method'] 
         <?php if ($type === 'checkbox'): ?>
           <div class="ContactForm__LabelRow">
             <span class="ContactForm__Label"><?php echo esc_html($field['label'] ?? $key); ?></span>
-            <?php if ($required): ?><span class="ContactForm__Required" aria-label="必須">必須</span><?php endif; ?>
+            <?php if ($required): ?><span class="ContactForm__Required">必須</span><?php endif; ?>
           </div>
           <?php
             $is_privacy      = ($key === 'agree_privacy');
@@ -164,7 +164,7 @@ $method_value = isset($data['connection_method']) && $data['connection_method'] 
         <?php elseif ($type === 'select'): ?>
           <div class="ContactForm__LabelRow">
             <label class="ContactForm__Label" for="<?php echo esc_attr($field_id); ?>"><?php echo esc_html($field['label'] ?? $key); ?></label>
-            <?php if ($required): ?><span class="ContactForm__Required" aria-label="必須">必須</span><?php endif; ?>
+            <?php if ($required): ?><span class="ContactForm__Required">必須</span><?php endif; ?>
           </div>
           <div class="ContactForm__Control">
             <select
@@ -195,7 +195,7 @@ $method_value = isset($data['connection_method']) && $data['connection_method'] 
           ?>
           <div class="ContactForm__LabelRow">
             <span class="ContactForm__Label" id="<?php echo esc_attr($label_id); ?>"><?php echo esc_html($field['label'] ?? $key); ?></span>
-            <?php if ($required): ?><span class="ContactForm__Required" aria-label="必須">必須</span><?php endif; ?>
+            <?php if ($required): ?><span class="ContactForm__Required">必須</span><?php endif; ?>
           </div>
           <div class="ContactForm__Control">
             <ul
@@ -225,7 +225,7 @@ $method_value = isset($data['connection_method']) && $data['connection_method'] 
         <?php elseif ($type === 'textarea'): ?>
           <div class="ContactForm__LabelRow">
             <label class="ContactForm__Label" for="<?php echo esc_attr($field_id); ?>"><?php echo esc_html($field['label'] ?? $key); ?></label>
-            <?php if ($required): ?><span class="ContactForm__Required" aria-label="必須">必須</span><?php endif; ?>
+            <?php if ($required): ?><span class="ContactForm__Required">必須</span><?php endif; ?>
           </div>
           <div class="ContactForm__Control">
             <textarea
@@ -246,7 +246,7 @@ $method_value = isset($data['connection_method']) && $data['connection_method'] 
         ?>
           <div class="ContactForm__LabelRow">
             <label class="ContactForm__Label" for="<?php echo esc_attr($field_id); ?>" data-ycf-contact-label><?php echo esc_html($field['label'] ?? 'ご連絡先'); ?></label>
-            <?php if ($required): ?><span class="ContactForm__Required" aria-label="必須">必須</span><?php endif; ?>
+            <?php if ($required): ?><span class="ContactForm__Required">必須</span><?php endif; ?>
           </div>
           <div class="ContactForm__Control">
             <input
@@ -271,7 +271,7 @@ $method_value = isset($data['connection_method']) && $data['connection_method'] 
           <?php $input_type = ($type === 'text') ? 'text' : $type; ?>
           <div class="ContactForm__LabelRow">
             <label class="ContactForm__Label" for="<?php echo esc_attr($field_id); ?>"><?php echo esc_html($field['label'] ?? $key); ?></label>
-            <?php if ($required): ?><span class="ContactForm__Required" aria-label="必須">必須</span><?php endif; ?>
+            <?php if ($required): ?><span class="ContactForm__Required">必須</span><?php endif; ?>
           </div>
           <div class="ContactForm__Control">
             <input
