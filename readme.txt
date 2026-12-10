@@ -4,7 +4,7 @@ Tags: contact form, mail, claude code
 Requires at least: 6.0
 Tested up to: 7.0
 Requires PHP: 8.0
-Stable tag: 0.2.25
+Stable tag: 0.2.26
 License: GPL-2.0-or-later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -83,6 +83,11 @@ v0.2.3 で自動返信メールに `Auto-Submitted: auto-replied` 等の到達�
 非推奨。`wp-config.php` に `DISALLOW_FILE_EDIT` 推奨。本体を編集すると次回の自動更新で上書きされます。カスタムが必要な場合は `ycf_register_forms` フィルターや `option_ycf_settings` フィルター、テーマ側のテンプレート上書きで対応してください。
 
 == Changelog ==
+
+= 0.2.26 =
+* **必須の欄が空のとき、プルダウン（`type => 'select'`）とラジオ（`type => 'radio'`）は「〜を選択してください。」と出すように変更。** これまでは「〜を入力してください。」でした。文字を打つ欄のメッセージは変わりません。
+* **「必須」の表示（`ContactForm__Required`）から `aria-label="必須"` を外しました。** span に aria-label を付けるのは HTML の仕様違反で、W3C の検査でエラーになっていました。中の文字が同じ「必須」なので、読み上げは変わりません。
+* テーマで `form-input.php` を上書きしている案件は、上書き版からも `aria-label="必須"` を外してください。
 
 = 0.2.25 =
 * **管理画面のプロバイダ案内に、Gmail の 2027 年 1 月の変更についての注意を追加。** Gmail は 2027 年 1 月に、ブラウザ版の「他のアカウントのメールを確認」（POP の取り込み）・Google 以外のアドレスの「差出人」・Gmailify をやめます。YCF の送信そのものは影響を受けません。
