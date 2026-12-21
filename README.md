@@ -185,6 +185,10 @@ wp-content/themes/your-theme/yuino-contact-form/
 
 テーマに同名のファイルを置くと、プラグイン側のテンプレートより優先される。
 
+> **form の送信先（action）は `ycf_get_action_url($form)` を使う**（v0.2.27 以降）。
+> 既存の上書き版のように `admin_url('admin-post.php')` と書いてあっても、YCF のテンプレートを描いている間は
+> 新しい送信先（フォームを置いたページ）に読み替えるので、そのままで動く。新しく書くときは `ycf_get_action_url($form)` にすること。
+
 > **JS 連動を維持したい場合は、以下の `data-*` 属性は維持してください**：
 > - `[data-ycf-form][data-ycf-step="confirm"]` … 入力フォーム本体
 > - `[data-ycf-method]` … 連絡方法ラジオボタン
@@ -354,6 +358,8 @@ add_filter('option_ycf_settings', function ($value) {
 | filter | `ycf_template_replacements` | メールテンプレートの置換マップを追加 |
 | filter | `ycf_mail_envelope_sender` | 封筒の差出人（Return-Path）を差し替える。空文字を返すと設定しない（v0.2.20 以降） |
 | filter | `ycf_prevent_form_page_cache` | フォームページにキャッシュさせないヘッダーを送るか（既定 true。v0.2.24 以降） |
+| filter | `ycf_use_front_endpoint` | フォームを、wp-admin を通らずフォームを置いたページに送るか（既定 true。false で admin-post.php に戻す。v0.2.27 以降） |
+| filter | `ycf_action_url` | フォームの送信先の URL（`$url, $form_key`。既定はフォームを置いたページ。v0.2.27 以降） |
 | filter | `ycf_contact_value_meta` | 連絡先入力欄の placeholder 等をカスタマイズ |
 | action | `ycf_before_send` | 送信前フック（`$form_key, $data`） |
 | action | `ycf_after_send` | 送信後フック（`$form_key, $data`） |
@@ -375,12 +381,21 @@ add_filter('option_ycf_settings', function ($value) {
 ## 8. 動作フロー
 
 1. 入力ページ（`page_slug`）にアクセス → `form-input.php` 表示
-2. 「確認する」 → `admin-post.php` 経由で `ycf_handle_input` が受け、バリデーション
+2. 「確認する」 → フォームを置いたページへ POST。WordPress がページを探す前（`wp_loaded`）に `ycf_handle_input` が受け、バリデーション
+   （v0.2.26 までは `admin-post.php` に送っていた。こちらの受け口も残してある）
 3. OK なら確認画面へ、エラーなら入力画面に戻る
 4. 確認画面で「送信する」 → `ycf_handle_submit` が受ける
 5. Turnstile 検証 → 管理者通知 → 自動返信 → サンクスページへリダイレクト
 
 入力値はトランジェントで 5 分間保持され、Cookie のトークンで紐づけられる。
+
+**wp-admin を通さない理由（v0.2.27）**：wp-admin はセキュリティの設定で、ログインしていない人から閉じられることが多い
+（SiteGuard の「管理ページアクセス制限」は、24 時間以内にログインした IP 以外の wp-admin を 404 にし、既定の除外パスに admin-post.php は入っていない。
+レンタルサーバーによっては、データセンターや国外の IP からの wp-admin を 403 にする）。閉じられると、ログインしていない訪問者だけが送信できなくなり、
+設定した本人には正常に見える。v0.2.26 以前の YCF を使うサイトで SiteGuard の管理ページアクセス制限を有効にするときは、除外パスに `admin-post.php` を足すこと。
+
+**送信できるかの確かめ方**：ログインしていない、別の IP（自宅や事務所の回線とは別。サーバーから curl する等）から確かめる。
+ログインした回線から確かめると、上の制限を通ってしまい、正常に見える。
 
 確認画面・エラー表示は、2 → 3 のリダイレクトで戻ったフォームページを PHP が出し分ける。
 そのためフォームページはページキャッシュに保存されてはならず、v0.2.24 以降は

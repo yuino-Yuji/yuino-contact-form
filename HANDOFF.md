@@ -75,7 +75,8 @@ yuino-contact-form/
 │  ├─ validator.php            バリデーション
 │  ├─ turnstile.php            Cloudflare Turnstile 検証
 │  ├─ mailer.php               PHPMailer設定／メール送信／プレースホルダ置換
-│  ├─ handler.php              admin-post.php フック（input/submit）／状態保存
+│  ├─ handler.php              送信処理（input/submit）／状態保存。admin-post.php フックも残す
+│  ├─ endpoint.php             送信の受け口（フォームを置いたページへの POST を wp_loaded で受ける）
 │  ├─ template-loader.php      ycf_locate_template / ycf_render_form / ショートコード
 │  ├─ assets.php               フォームページ判定＆JSエンキュー
 │  ├─ admin-settings.php       管理画面（4ステップUI＋登録済みフォームをループしてセクション生成）
@@ -856,3 +857,18 @@ MX がドメイン自身を指す構成で、MX プリフライトが誤検知�
 - **入力欄に `required` / `aria-required` は付けていない** — 読み上げで必須と分かるのはラベルの隣の「必須」の文字だけ。入力欄に付けると、ブラウザ標準の検査が先に動いて確認画面の前に止まるなど、挙動が変わる。別の改善として検討する
 - **ラジオは初期で必ずどれかが選ばれている**ため、空になるのはプルダウンの「選択してください」のまま送ったとき。それでも文言を揃えるため radio も含めた
 - **発見の経緯（2612watanabe-beikokuten）** — 公開前の品質チェック（W3C）で、お問い合わせのページに 4 件・法人向け LP に 6 件のエラーが出た。LP はテーマの上書き版なので案件側で外し、HP は本体のテンプレートなので本体で直した
+
+### v0.2.27（2026-12-21）
+
+フォームの送信先を `wp-admin/admin-post.php` から「フォームを置いたページ」に変えた（`inc/endpoint.php`）。`wp_loaded` で受け取り、これまでの `ycf_handle_input` / `ycf_handle_submit` にそのまま渡す。
+
+#### 設計判断ポイント
+
+- **wp-admin を通さない** — wp-admin はセキュリティの設定で閉じられやすく、閉じられるとログインしていない訪問者だけが送れなくなる（設定した本人には正常に見える）。SiteGuard の「管理ページアクセス制限」（24 時間以内にログインした IP 以外は 404・既定の除外に admin-post.php が無い）と、レンタルサーバーの管理画面の保護（お名前.com ではデータセンターの IP からの wp-admin が 403）を実際に確かめた
+- **admin-ajax.php ではなく、フロントの URL にした** — admin-ajax.php は SiteGuard の既定の除外に入っているが、同じ wp-admin の中なので、サーバー側の保護や BASIC 認証では止まりうる
+- **受け取るのは `wp_loaded`（parse_request より前）** — 固定ページに直接 POST すると、`name` などの項目名がクエリ変数として読まれて 404 になる（以前 admin-post.php に寄せた理由）。処理はすべてリダイレクトして exit するので、リクエストの解析まで進まない。`name` 項目のあるフォームで 302 を確かめた
+- **`action` と `ycf_form` の両方があるときだけ受け取る** — 他のプラグインの POST を横取りしない（`action=foo` の POST は普通にページが出ることを確かめた）
+- **テーマの上書き版は直さずに済むようにした** — 案件のほぼすべてが上書き版に `admin_url('admin-post.php')` を直書きしている。`ycf_get_template()` の間だけ「描画中のフォーム」を積み、`admin_url` フィルターで `admin-post.php` を読み替える。描画の外・管理画面では変えないので、他の admin-post.php（YCF の管理画面のテストメール等）には影響しない
+- **admin-post.php の受け口は残した** — キャッシュに残った古いページからの送信を落とさないため。`ycf_use_front_endpoint` を false にすれば送信先も元に戻る
+- **確認したこと（2401mysite のローカル・テーマの上書き版あり）** — ログインしていない人の admin-post.php を 404 にする一時の mu-plugin を置いた状態で、入力 → 確認 → 修正 → 確認 → 送信 → 完了と、通知・自動返信の 2 通の受信。nonce の失効、admin-post.php の受け口、フィルターでの切り戻しも確かめた
+- **発見の経緯** — 本番の案件で、SiteGuard の管理ページアクセス制限を有効にしたあと、約 2 か月フォームが送れなかった（2026-12 に別件の確認で発見）。有効にした直後の確認が、ログインした回線からだったので通ってしまった
