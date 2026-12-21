@@ -4,7 +4,7 @@ Tags: contact form, mail, claude code
 Requires at least: 6.0
 Tested up to: 7.0
 Requires PHP: 8.0
-Stable tag: 0.2.26
+Stable tag: 0.2.27
 License: GPL-2.0-or-later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -83,6 +83,13 @@ v0.2.3 で自動返信メールに `Auto-Submitted: auto-replied` 等の到達�
 非推奨。`wp-config.php` に `DISALLOW_FILE_EDIT` 推奨。本体を編集すると次回の自動更新で上書きされます。カスタムが必要な場合は `ycf_register_forms` フィルターや `option_ycf_settings` フィルター、テーマ側のテンプレート上書きで対応してください。
 
 == Changelog ==
+
+= 0.2.27 =
+* **フォームの送信先を、wp-admin/admin-post.php から「フォームを置いたページ」に変更。** wp-admin をセキュリティの設定で閉じているサイト（SiteGuard の「管理ページアクセス制限」、レンタルサーバーの管理画面の保護など）でも、ログインしていない訪問者がフォームを送れるようになります。
+* これまでは、wp-admin が閉じられると、ログインしていない訪問者だけが「送信内容を確認する」でエラー（404 や 403）になり、送信できませんでした。設定した本人はログインしているので正常に見え、気づけません。
+* **テーマでテンプレートを上書きしている案件も、テーマを直す必要はありません。** 上書き版に `admin_url('admin-post.php')` と書かれていても、YCF のテンプレートを描いている間だけ新しい送信先に読み替えます（それ以外の admin_url は変えません）。
+* admin-post.php の受け口は残しています（キャッシュに残った古いページからの送信も受け付けます）。
+* 元に戻すには `add_filter('ycf_use_front_endpoint', '__return_false');`。送信先を変えるには `ycf_action_url` フィルター。テンプレートでは `ycf_get_action_url($form)` で送信先を取れます。
 
 = 0.2.26 =
 * **必須の欄が空のとき、プルダウン（`type => 'select'`）とラジオ（`type => 'radio'`）は「〜を選択してください。」と出すように変更。** これまでは「〜を入力してください。」でした。文字を打つ欄のメッセージは変わりません。

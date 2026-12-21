@@ -19,7 +19,7 @@ $data   = [];
 $errors = [];
 $step   = 'input';
 
-// admin-post.php からのリダイレクト時に状態を復元
+// 送信の受け口（inc/endpoint.php・または admin-post.php）からのリダイレクト時に状態を復元
 $state = ycf_load_state($form);
 if (is_array($state)) {
   $data   = $state['data']   ?? [];

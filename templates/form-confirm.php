@@ -22,8 +22,8 @@ if (!ycf_form_exists($form)) {
 
 $fields = ycf_get_form_fields($form);
 
-$submit_action_url = admin_url('admin-post.php');
-$back_action_url   = admin_url('admin-post.php');
+$submit_action_url = ycf_get_action_url($form);
+$back_action_url   = ycf_get_action_url($form);
 ?>
 
 <div class="ContactForm ContactForm--confirm" data-ycf-form="<?php echo esc_attr($form); ?>" data-ycf-step="confirm-view">

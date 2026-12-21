@@ -42,7 +42,13 @@ function ycf_get_template($name, $args = []) {
   if (!is_array($args)) {
     $args = [];
   }
-  load_template($located, false, $args);
+  // 描画中のフォームを覚えておく（テーマのテンプレートの admin_url('admin-post.php') を読み替えるため。inc/endpoint.php）
+  ycf_render_context_push($args['form'] ?? '');
+  try {
+    load_template($located, false, $args);
+  } finally {
+    ycf_render_context_pop();
+  }
 }
 
 /**

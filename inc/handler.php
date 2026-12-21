@@ -1,6 +1,8 @@
 <?php
 /**
- * Yuino Contact Form: 送信処理（admin-post.php フック）
+ * Yuino Contact Form: 送信処理
+ *
+ * 受け口は 2 つ：フォームを置いたページへの POST（inc/endpoint.php・既定）と、admin-post.php（従来）。
  */
 
 if (!defined('ABSPATH')) {

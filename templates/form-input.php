@@ -26,7 +26,7 @@ if (!ycf_form_exists($form)) {
 $config = ycf_get_form_config($form);
 $fields = ycf_get_form_fields($form);
 
-$action_url  = admin_url('admin-post.php');
+$action_url  = ycf_get_action_url($form);
 $nonce_name  = '_ycf_nonce';
 $privacy_url = $config['privacy_url'] ?? '';
 
